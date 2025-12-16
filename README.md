@@ -1,24 +1,24 @@
 # lschmod
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS-informational)](https://github.com/) [![Shell](https://img.shields.io/badge/Shell-Bash-blue)](https://www.gnu.org/software/bash/)
+[![Shell](https://img.shields.io/badge/Shell-Bash-blue)](https://www.gnu.org/software/bash/) [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS-informational)](https://github.com/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**lschmod** is a shell script for macOS and Linux that displays files and directories in a tree structure with their numeric `chmod` permissions (e.g,: `755`, `600`, etc.). This makes it easy to check permissions across multiple directories. See "[Usage](#usage)" to learn how to customize the script's behaviour.
+**lschmod** is a helpful Bash script for macOS and Linux that displays files and directories in a tree structure with their numeric `chmod` permissions (e.g,: `755`, `600`, etc.). This makes it easy to check permissions across multiple directories and avoid misreading permissions shown by `ls -la`, such as `drwxr-xr-x@`.
 
-## Features
+## ✨ Features
 
-- Displays directories and files in a tree structure with numeric `chmod` values
-- Respects `.gitignore` (if exists) by default (excludes matching files/directories)
-- Excludes hidden files/directories by default
+- Displays directories and files in a tree structure (without the `tree` command) with numeric `chmod` values, e.g., `755`, `644`, etc.
+- Respects `.gitignore` (if exists) by default (can be changed)
+- Excludes hidden files/directories by default (can be changed)
 - Supports depth limiting with `-l`/`--levels` option
 - Option to show hidden files with `-a`/`--all` option
 - Option to ignore .gitignore with `-n`/`--no-gitignore` option
 - Handles both single files and directories
 
-## Installation
+## 💾 Installation
 
 ### Homebrew (macOS)
 
-You can install lschmod via Homebrew:
+The recommended method to install **lschmod** is to install it via [Homebrew](https://brew.sh/):
 
 ```bash
 # Tap into the formula
@@ -30,53 +30,75 @@ brew install lschmod
 
 ### Manually
 
-1. Download the `lschmod.sh` script
+1. Download the binary `lschmod`, which is a Bash script and can be opened with any code editor
+2. Make it executable: `chmod +x lschmod`
+3. (Optional) Make the command globally available by using **one** method:
+   1. `cp lschmod /usr/local/bin` or
+   2. Open `nano .zshrc` (macOS) / `nano .bashrc` (Linux) and add the **directory path** (not the path to the executable itself) to the `$PATH variable`
 
-2. Make it executable: `chmod +x lschmod.sh`
+```bash
+export PATH="~/Scripts/Bash/lschmod:$PATH"
+```
 
-3. Rename it to be detected as a binary: `mv lschmod.sh lschmod`
+## 👨‍💻 Usage
 
-4. Optionally, place it in your PATH for system-wide access in your `.zshrc` (macOS) or `.bashrc`:
+If the `lschmod` executable is within your `$PATH`, run:
 
-   ```bash
-   export PATH="/path/to/binary/dir:$PATH"
-   ```
+```bash
+lschmod [OPTIONS] PATH
+```
 
-## Usage
+Otherwise, use `cd` to change to the directory of the binary and run:
 
 ```bash
 ./lschmod [OPTIONS] PATH
 ```
 
+`[OPTIONS]`: See below
+
+`PATH`: The path to the file or directory you'd like to analyze
+
 ### Options
 
-- `-a, --all`: Include hidden files and directories (starting with `.`)
-- `-l, --levels N`: Limit the depth of the search to `N` levels
-- `-n, --no-gitignore`: Do not respect `.gitignore` file
+- `-a`, `--all`: Include hidden files and directories (starting with `.`)
+- `-l`, `--levels [NUMBER]`: Limit the recursive depth of the search to `[NUMBER]` levels
+- `-n`, `--no-gitignore`: Do not respect `.gitignore` file
+- `-h`, `--help`: Show help message
+- `-v`, `--version`: Show version information
 
 ### Examples
 
+**Note:** The following examples use the `lschmod` binary globally.
+
 ```bash
 # Show files in a directory (excluding hidden files and respecting .gitignore)
-./lschmod /path/to/directory
+lschmod /path/to/directory
 
 # Show all files, including hidden ones
-./lschmod -a /path/to/directory
+lschmod -a /path/to/directory
 
 # Show files up to 2 levels deep
-./lschmod -l 2 /path/to/directory
+lschmod -l 2 /path/to/directory
 
 # Show files but ignoring `.gitignore`
-./lschmod -n /path/to/directory
+lschmod -n /path/to/directory
 
 # Show all files up to 3 levels deep, ignoring `.gitignore`
-./lschmod -a -l 3 -n /path/to/directory
+lschmod -a -l 3 -n /path/to/directory
+
+# Show help
+lschmod --help
+
+# Show version
+lschmod --version
 ```
 
-## Example Output
+## ⚙️ Example Output
+
+This is the root of a WordPress website.
 
 ```bash
-❯ lschmod . # Use `.` for current directory
+❯ lschmod . # Use `.` for the current directory
 755 .
         ├── 644 index.php
         ├── 644 license.txt
@@ -100,10 +122,18 @@ brew install lschmod
         ├── 644 about-rtl.min.css
 ```
 
-## Author
+## 🔒 Security
+
+This script includes several security enhancements:
+- Input validation to prevent command injection
+- Path sanitization to prevent directory traversal attacks
+- Proper file permission checks before processing
+- Safe temporary file handling with automatic cleanup
+
+## 👨🏼‍💼Author
 
 * Kolja Nolte (kolja.nolte@gmail.com)
 
-## License
+## ⚖️ License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
