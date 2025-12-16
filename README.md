@@ -6,13 +6,21 @@
 
 ## ✨ Features
 
-- Displays directories and files in a tree structure (without the `tree` command) with numeric `chmod` values, e.g., `755`, `644`, etc.
+- Displays files' and folders' permissions in a numeric style as a tree
+- Uses all OS-native tools
 - Respects `.gitignore` (if exists) by default (can be changed)
 - Excludes hidden files/directories by default (can be changed)
 - Supports depth limiting with `-l`/`--levels` option
 - Option to show hidden files with `-a`/`--all` option
 - Option to ignore .gitignore with `-n`/`--no-gitignore` option
+- **Color-coded output** for directories and symlinks with `-c`/`--color` option
+- **JSON output format** for programmatic use with `-j`/`--json` option
+- **Sort by permissions** with `-s`/`--sort-perms` option
+- **Proper tree structure** with correct last-item symbols (`└──` vs `├──`)
+- **Symlink support** with target display
 - Handles both single files and directories
+- Enhanced security with path validation and null-byte checking
+- Cross-platform support (Linux and macOS)
 
 ## 💾 Installation
 
@@ -28,30 +36,26 @@ brew tap thaikolja/lschmod
 brew install lschmod
 ```
 
-### Manually
+### Guided
 
-1. Download the binary `lschmod`, which is a Bash script and can be opened with any code editor
-2. Make it executable: `chmod +x lschmod`
-3. (Optional) Make the command globally available by using **one** method:
-   1. `cp lschmod /usr/local/bin` or
-   2. Open `nano .zshrc` (macOS) / `nano .bashrc` (Linux) and add the **directory path** (not the path to the executable itself) to the `$PATH variable`
+Run the following command in your console:
 
 ```bash
-export PATH="~/Scripts/Bash/lschmod:$PATH"
+curl -fsSL https://gitlab.com/thaikolja/lschmod/-/raw/main/install.sh | bash
 ```
+
+This script will guide you through the brief installation.
+
+### Manually
+
+* [x] 1. Download or clone this repository
+* [x] 2. Make the file executable: `chmod +x lschmod.sh`
+* [x] 3. Rename and move it so it can be accessed globally: `mv lschmod.sh /usr/local/bin/lschmod`
 
 ## 👨‍💻 Usage
 
-If the `lschmod` executable is within your `$PATH`, run:
-
 ```bash
 lschmod [OPTIONS] PATH
-```
-
-Otherwise, use `cd` to change to the directory of the binary and run:
-
-```bash
-./lschmod [OPTIONS] PATH
 ```
 
 `[OPTIONS]`: See below
@@ -63,6 +67,10 @@ Otherwise, use `cd` to change to the directory of the binary and run:
 - `-a`, `--all`: Include hidden files and directories (starting with `.`)
 - `-l`, `--levels [NUMBER]`: Limit the recursive depth of the search to `[NUMBER]` levels
 - `-n`, `--no-gitignore`: Do not respect `.gitignore` file
+- `-c`, `--color`: Use colors for output (directories in blue, symlinks in cyan)
+- `-s`, `--sort-perms`: Sort entries by permissions
+- `-j`, `--json`: Output in JSON format for programmatic use
+- `-p`, `--progress`: Show progress indicator (for large directories)
 - `-h`, `--help`: Show help message
 - `-v`, `--version`: Show version information
 
@@ -77,14 +85,23 @@ lschmod /path/to/directory
 # Show all files, including hidden ones
 lschmod -a /path/to/directory
 
-# Show files up to 2 levels deep
-lschmod -l 2 /path/to/directory
+# Show files up to 2 levels deep with color
+lschmod -l 2 -c /path/to/directory
 
 # Show files but ignoring `.gitignore`
 lschmod -n /path/to/directory
 
 # Show all files up to 3 levels deep, ignoring `.gitignore`
 lschmod -a -l 3 -n /path/to/directory
+
+# Sort files by permissions
+lschmod -s /path/to/directory
+
+# Output in JSON format
+lschmod -j /path/to/directory
+
+# Combine options: color, sort by permissions, limit depth
+lschmod -c -s -l 2 /path/to/directory
 
 # Show help
 lschmod --help
@@ -124,11 +141,14 @@ This is the root of a WordPress website.
 
 ## 🔒 Security
 
-This script includes several security enhancements:
+**This script includes several security enhancements:**
+
 - Input validation to prevent command injection
 - Path sanitization to prevent directory traversal attacks
+- Null-byte checking in all path inputs
 - Proper file permission checks before processing
-- Safe temporary file handling with automatic cleanup
+- Safe temporary file handling with secure mktemp and automatic cleanup
+- Absolute path resolution for trap cleanup handlers
 
 ## 👨🏼‍💼Author
 
